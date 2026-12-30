@@ -4,8 +4,7 @@ export function apiBase() {
   const fromEnv = import.meta.env.VITE_API_URL;
   if (fromEnv) return String(fromEnv).replace(/\/$/, '');
   if (import.meta.env.DEV) return '/api';
-  const path = window.location.pathname.replace(/\\/g, '/');
-  if (path.includes('/onlinesalePlatform')) return '/onlinesalePlatform/api';
+  if (['localhost', '127.0.0.1'].includes(window.location.hostname)) return 'http://127.0.0.1:3001';
   return '/api';
 }
 
@@ -37,8 +36,8 @@ export async function api(pathName, options = {}) {
   const raw = String(pathName).replace(/^\//, '');
   const qIndex = raw.indexOf('?');
   const route = qIndex === -1 ? raw : raw.slice(0, qIndex);
-  const extra = qIndex === -1 ? '' : '&' + raw.slice(qIndex + 1);
-  const res = await fetch(apiBase() + '/index.php?r=' + encodeURIComponent(route) + extra, {
+  const extra = qIndex === -1 ? '' : '?' + raw.slice(qIndex + 1);
+  const res = await fetch(apiBase() + '/' + route + extra, {
     method: options.method || 'GET',
     headers,
     body,
