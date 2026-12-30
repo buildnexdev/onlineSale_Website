@@ -5,7 +5,14 @@ import App from './App.jsx';
 import { ShopProvider } from './context/ShopContext.jsx';
 import './index.css';
 
-const basename = (import.meta.env.BASE_URL || '/').replace(/\/$/, '') || '/';
+function routerBasename() {
+  const configured = (import.meta.env.BASE_URL || '/').replace(/\/$/, '') || '/';
+  if (configured === '/') return '/';
+  const path = window.location.pathname;
+  if (path === configured || path.startsWith(configured + '/')) return configured;
+  return '/';
+}
+const basename = routerBasename();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
