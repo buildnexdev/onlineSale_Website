@@ -1,0 +1,57 @@
+const TOKEN_KEY = 'buildnex_customer_token';
+
+export function apiBase() {
+  if (import.meta.env.DEV) return '/api';
+  const path = window.location.pathname.replace(/\\/g, '/');
+  const idx = path.indexOf('/website');
+  if (idx >= 0) return path.slice(0, idx) + '/api';
+  if (path.includes('/onlinesalePlatform')) return '/onlinesalePlatform/api';
+  return '/api';
+}
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(value) {
+  if (value) localStorage.setItem(TOKEN_KEY, value);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+export async function api(pathName, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+  const t = getToken();
+  if (t) {
+    headers.Authorization = 'Bearer ' + t;
+    headers['X-Auth-Token'] = t;
+  }
+
+  let body = options.body;
+  if (body && !(body instanceof FormData) && typeof body === 'object') {
+    body = JSON.stringify(body);
+  }
+
+  const raw = String(pathName).replace(/^\//, '');
+  const qIndex = raw.indexOf('?');
+  const route = qIndex === -1 ? raw : raw.slice(0, qIndex);
+  const extra = qIndex === -1 ? '' : '&' + raw.slice(qIndex + 1);
+  const res = await fetch(apiBase() + '/index.php?r=' + encodeURIComponent(route) + extra, {
+    method: options.method || 'GET',
+    headers,
+    body,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.success === false) {
+    const err = new Error(data.message || 'Request failed');
+    err.status = res.status;
+    throw err;
+  }
+  return data.data;
+}
+
+export function rupee(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+}
