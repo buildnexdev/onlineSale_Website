@@ -1,10 +1,10 @@
 const TOKEN_KEY = 'buildnex_customer_token';
 
 export function apiBase() {
+  const fromEnv = import.meta.env.VITE_API_URL;
+  if (fromEnv) return String(fromEnv).replace(/\/$/, '');
   if (import.meta.env.DEV) return '/api';
   const path = window.location.pathname.replace(/\\/g, '/');
-  const idx = path.indexOf('/website');
-  if (idx >= 0) return path.slice(0, idx) + '/api';
   if (path.includes('/onlinesalePlatform')) return '/onlinesalePlatform/api';
   return '/api';
 }

@@ -18,7 +18,7 @@ export default function Refer() {
 
   const code = data?.code || user?.referral_code || '';
   const share = typeof window !== 'undefined'
-    ? window.location.origin + '/onlinesalePlatform/website/?ref=' + encodeURIComponent(code)
+    ? window.location.origin + '/?ref=' + encodeURIComponent(code)
     : code;
 
   function copy() {

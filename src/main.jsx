@@ -5,7 +5,7 @@ import App from './App.jsx';
 import { ShopProvider } from './context/ShopContext.jsx';
 import './index.css';
 
-const basename = import.meta.env.DEV ? '/' : '/onlinesalePlatform/website';
+const basename = (import.meta.env.BASE_URL || '/').replace(/\/$/, '') || '/';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
