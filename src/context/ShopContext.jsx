@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api, getToken, setToken } from '../api.js';
+import { api, asList, getToken, setToken } from '../api.js';
 
 const ShopContext = createContext(null);
 
@@ -33,8 +33,8 @@ export function ShopProvider({ children }) {
     }
     try {
       const [cartRows, wish] = await Promise.all([api('cart'), api('wishlist')]);
-      setCart(Array.isArray(cartRows) ? cartRows : cartRows ? [cartRows] : []);
-      setWishIds(wish.ids || []);
+      setCart(Array.isArray(cartRows) ? cartRows : []);
+      setWishIds(Array.isArray(wish?.ids) ? wish.ids : []);
     } catch {
       setCart([]);
       setWishIds([]);
@@ -59,9 +59,9 @@ export function ShopProvider({ children }) {
           api('offers'),
           api('shop/info').catch(() => ({ whatsapp: [] })),
         ]);
-        setCategories(cats || []);
-        setOffers(offs || []);
-        setWhatsapp(info?.whatsapp || []);
+        setCategories(asList(cats));
+        setOffers(asList(offs));
+        setWhatsapp(asList(info?.whatsapp));
       } catch {
         setCategories([]);
         setOffers([]);
@@ -69,7 +69,8 @@ export function ShopProvider({ children }) {
       if (getToken()) {
         try {
           const me = await api('auth/me');
-          setUser(me.user);
+          if (me?.user) setUser(me.user);
+          else throw new Error('Invalid session');
           await loadSession();
         } catch {
           setToken(null);

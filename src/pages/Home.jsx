@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, rupee } from '../api.js';
+import { api, asList, rupee } from '../api.js';
 import { useShop } from '../context/ShopContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 
@@ -9,7 +9,7 @@ export default function Home() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    api('products').then(setProducts).catch(() => setProducts([]));
+    api('products').then((d) => setProducts(asList(d))).catch(() => setProducts([]));
   }, []);
 
   const offerProducts = products.filter((p) => p.offer);

@@ -20,7 +20,7 @@ export default function Product() {
       setSize(data.sizes?.[0] || 'Free Size');
       setColor(data.colors?.[0]?.name || '');
     }).catch(() => setP(null));
-    api('products/' + id + '/questions').then(setQuestions).catch(() => setQuestions([]));
+    api('products/' + id + '/questions').then((d) => setQuestions(Array.isArray(d) ? d : [])).catch(() => setQuestions([]));
   }, [id]);
 
   if (!p) return <div className="wrap empty">Loading…</div>;

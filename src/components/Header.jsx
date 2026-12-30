@@ -32,7 +32,7 @@ export default function Header() {
           {user ? (
             <>
               <Link className="icon-link" to="/orders"><b>☰</b><span>Orders</span></Link>
-              <Link className="icon-link" to="/account"><b>●</b><span>{user.name.split(' ')[0]}</span></Link>
+              <Link className="icon-link" to="/account"><b>●</b><span>{(user.name || 'Account').split(' ')[0]}</span></Link>
             </>
           ) : (
             <button className="icon-link" type="button" onClick={() => setAuthOpen(true)}>

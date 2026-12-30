@@ -17,6 +17,10 @@ export function setToken(value) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
+export function asList(value) {
+  return Array.isArray(value) ? value : [];
+}
+
 export async function api(pathName, options = {}) {
   const headers = { ...(options.headers || {}) };
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
@@ -42,8 +46,9 @@ export async function api(pathName, options = {}) {
     headers,
     body,
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.success === false) {
+  const type = res.headers.get('content-type') || '';
+  const data = type.includes('application/json') ? await res.json().catch(() => ({})) : {};
+  if (!res.ok || data.success !== true) {
     const err = new Error(data.message || 'Request failed');
     err.status = res.status;
     throw err;

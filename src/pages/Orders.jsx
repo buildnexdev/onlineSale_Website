@@ -12,7 +12,7 @@ export default function Orders() {
 
   useEffect(() => {
     if (!user) return;
-    api('orders/mine').then(setOrders).catch(() => setOrders([]));
+    api('orders/mine').then((d) => setOrders(Array.isArray(d) ? d : [])).catch(() => setOrders([]));
   }, [user]);
 
   return (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { api } from '../api.js';
+import { api, asList } from '../api.js';
 import { useShop } from '../context/ShopContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 
@@ -53,7 +53,7 @@ export default function Shop() {
       const v = params.get(k);
       if (v) qs.set(k, v);
     });
-    api('products' + (qs.toString() ? '?' + qs : '')).then(setProducts).catch(() => setProducts([]));
+    api('products' + (qs.toString() ? '?' + qs : '')).then((d) => setProducts(asList(d))).catch(() => setProducts([]));
   }, [params, category, q]);
 
   function apply(form) {

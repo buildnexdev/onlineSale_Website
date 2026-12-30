@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { ShopProvider } from './context/ShopContext.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import './index.css';
 
 function routerBasename() {
@@ -17,9 +18,11 @@ const basename = routerBasename();
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter basename={basename}>
-      <ShopProvider>
-        <App />
-      </ShopProvider>
+      <ErrorBoundary>
+        <ShopProvider>
+          <App />
+        </ShopProvider>
+      </ErrorBoundary>
     </BrowserRouter>
   </StrictMode>
 );
